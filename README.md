@@ -21,13 +21,12 @@ Built with **Tauri v2**, **Rust**, **React**, **TypeScript**, **Tailwind CSS v4*
 
 ## 🖼️ Screenshots
 
-> *Tip: Replace these paths with screenshots from your app (`docs/dashboard-dark.png`, `docs/overlay-glass.png`, etc.).*
+
 
 | Dashboard (Dark Glassmorphism) | Minimized Floating Overlay |
-| :---: | :---: |
-|<img width="1167" height="950" alt="image" src="https://github.com/user-attachments/assets/75c2e10b-beb9-4f45-a793-a7c030fb8546" />
-| <img width="344" height="279" alt="image" src="https://github.com/user-attachments/assets/d54b3e1b-05b5-4b53-b943-7f61dcacf4cc" />|
-
+| --- | --- |
+| <img width="1891" height="990" alt="image" src="https://github.com/user-attachments/assets/dd22b099-3a22-4dd4-b69d-64c6347561cb" /> | <img width="349" height="281" alt="image" src="https://github.com/user-attachments/assets/515ed23b-ab50-492b-9c71-9c189052a995" /> |
+| <img width="1167" height="950" alt="image" src="https://github.com/user-attachments/assets/75c2e10b-beb9-4f45-a793-a7c030fb8546" /> | <img width="344" height="279" alt="image" src="https://github.com/user-attachments/assets/d54b3e1b-05b5-4b53-b943-7f61dcacf4cc" /> |
 ---
 
 ## ⚙️ How It Works (100% Local & Zero Secrets)

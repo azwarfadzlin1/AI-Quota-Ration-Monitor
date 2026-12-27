@@ -25,7 +25,9 @@ Built with **Tauri v2**, **Rust**, **React**, **TypeScript**, **Tailwind CSS v4*
 
 | Dashboard (Dark Glassmorphism) | Minimized Floating Overlay |
 | :---: | :---: |
-| ![Dashboard](docs/dashboard-dark.png) | ![Overlay](docs/overlay-glass.png) |
+|<img width="1167" height="950" alt="image" src="https://github.com/user-attachments/assets/75c2e10b-beb9-4f45-a793-a7c030fb8546" />
+ | <img width="344" height="279" alt="image" src="https://github.com/user-attachments/assets/d54b3e1b-05b5-4b53-b943-7f61dcacf4cc" />
+ |
 
 ---
 

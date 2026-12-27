@@ -6,6 +6,8 @@ import {
   enable as enableAutostart,
   isEnabled as isAutostartEnabled,
 } from "@tauri-apps/plugin-autostart";
+import { check, type Update } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 import {
   AlertTriangle,
   Bell,
@@ -13,6 +15,7 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Download,
   Gauge,
   LayoutGrid,
   Moon,
@@ -103,6 +106,11 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [nowTick, setNowTick] = useState(Date.now());
+  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [updateChecking, setUpdateChecking] = useState(false);
+  const [updateInstalling, setUpdateInstalling] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<number | null>(null);
+  const [updateStatusMsg, setUpdateStatusMsg] = useState<string | null>(null);
 
   const loadData = async () => {
     try {
@@ -130,6 +138,17 @@ export default function App() {
         setTheme(event.payload.settings.theme);
       }
     });
+
+    // Silent background update check on startup
+    check()
+      .then((update) => {
+        if (update?.available) {
+          setAvailableUpdate(update);
+        }
+      })
+      .catch(() => {
+        // Ignore when offline or before first GitHub Release is published
+      });
 
     // Silent 15s DB state refresh so expired windows auto-reset (1s countdowns tick inside LiveCountdown)
     const syncTimer = window.setInterval(() => {
@@ -215,6 +234,52 @@ export default function App() {
       setToastMsg("Restored live quota data.");
     } catch (e) {
       setToastMsg(`Error resetting simulation: ${String(e)}`);
+    }
+  };
+
+  const handleCheckUpdates = async () => {
+    setUpdateChecking(true);
+    setUpdateStatusMsg(null);
+    try {
+      const update = await check();
+      if (update?.available) {
+        setAvailableUpdate(update);
+        setUpdateStatusMsg(`Update v${update.version} is ready to install.`);
+      } else {
+        setAvailableUpdate(null);
+        setUpdateStatusMsg("You are on the latest version.");
+      }
+    } catch (e) {
+      setUpdateStatusMsg(`Could not check for updates: ${String(e)}`);
+    } finally {
+      setUpdateChecking(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (!availableUpdate) return;
+    setUpdateInstalling(true);
+    setUpdateProgress(0);
+    let downloaded = 0;
+    let total = 0;
+    try {
+      await availableUpdate.downloadAndInstall((event) => {
+        if (event.event === "Started") {
+          total = event.data.contentLength ?? 0;
+        } else if (event.event === "Progress") {
+          downloaded += event.data.chunkLength;
+          if (total > 0) {
+            setUpdateProgress(Math.min(100, Math.round((downloaded / total) * 100)));
+          }
+        } else if (event.event === "Finished") {
+          setUpdateProgress(100);
+        }
+      });
+      await relaunch();
+    } catch (e) {
+      setToastMsg(`Update failed: ${String(e)}`);
+      setUpdateInstalling(false);
+      setUpdateProgress(null);
     }
   };
 
@@ -561,6 +626,48 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {/* Auto-Update Banner */}
+      {availableUpdate && (
+        <div
+          className={`mx-5 mt-3 px-4 py-2.5 rounded-xl border text-xs flex items-center justify-between gap-3 ${
+            isDark
+              ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-200 backdrop-blur-md"
+              : "bg-emerald-50 border-emerald-300 text-emerald-900"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <Download className="h-4 w-4 shrink-0" />
+            <span>
+              <strong>Update v{availableUpdate.version}</strong> is available.
+              {updateInstalling && updateProgress !== null
+                ? ` Downloading (${updateProgress}%)…`
+                : ""}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={handleInstallUpdate}
+              disabled={updateInstalling}
+              className={`px-3 py-1 rounded-lg font-semibold cursor-pointer disabled:opacity-60 ${
+                isDark
+                  ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+                  : "bg-emerald-600 hover:bg-emerald-700 text-white"
+              }`}
+            >
+              {updateInstalling ? "Installing…" : "Install & Restart"}
+            </button>
+            {!updateInstalling && (
+              <button
+                onClick={() => setAvailableUpdate(null)}
+                className="px-2 py-1 opacity-75 hover:opacity-100 cursor-pointer"
+              >
+                Later
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Toast Feedback */}
       {toastMsg && (
@@ -1577,6 +1684,28 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+                </section>
+
+                <section className={`rounded-xl border p-5 space-y-3 ${ui.card}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold">App Updates</h2>
+                      <p className={`text-xs mt-0.5 ${ui.muted}`}>
+                        Automatically checks GitHub Releases for new signed Windows builds.
+                      </p>
+                    </div>
+                    <button
+                      onClick={handleCheckUpdates}
+                      disabled={updateChecking || updateInstalling}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer disabled:opacity-50 ${ui.btn}`}
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${updateChecking ? "animate-spin" : ""}`} />
+                      {updateChecking ? "Checking…" : "Check for Updates"}
+                    </button>
+                  </div>
+                  {updateStatusMsg && (
+                    <div className={`text-xs ${ui.muted}`}>{updateStatusMsg}</div>
+                  )}
                 </section>
               </div>
             )}

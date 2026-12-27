@@ -47,3 +47,4 @@ jobs:
             Download and run the Windows installer (`.exe`) below, or let your installed app update automatically.
           releaseDraft: false
           prerelease: false
+          includeUpdaterJson: true
